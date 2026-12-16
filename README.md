@@ -24,7 +24,7 @@ KubeTraffic does not write to the cluster.
 
 The project is not published as a gem yet. For development:
 
-```text
+```bash
 git clone https://github.com/szymoniwacz/KubeTraffic.git
 cd KubeTraffic
 bundle install
@@ -95,6 +95,18 @@ include `ingress_not_found`, `service_not_found`, `service_port_not_found`,
 `target_port_unresolved`. Warnings such as `pod_target_ref_missing` and
 `container_port_unmatched` do not fail the result.
 
+### Broken routing example
+
+Illustrative excerpt based on the missing-Service case in [CLI specs](spec/cli_spec.rb):
+```text
+[x] Service api
+     Service api not found in namespace apps
+
+Result: failed (service_not_found)
+```
+
+Exit status describes CLI execution, not configuration health: `0` means the diagnostic ran (including a result of `failed`); `1` indicates an invalid invocation, target parsing error or Kubernetes API/connection error. Inspect `Result:` and the findings to determine whether the configuration chain is complete.
+
 ## What it inspects
 
 - `networking.k8s.io/v1` Ingress host and path matching (`Exact`, `Prefix`;
@@ -133,6 +145,15 @@ From configuration alone, KubeTraffic cannot prove:
 It also does not currently support Gateway API, NetworkPolicy analysis, watch
 mode, JSON output, or active network probes.
 
+## Development and tests
+
+```bash
+bundle install
+bundle exec rspec
+```
+
+The [specs](spec/) exercise routing resolution, diagnostics, rendering, target parsing and Kubernetes client behavior with test doubles. They do not prove live cluster connectivity or traffic health.
+
 ## License
 
-MIT
+[MIT](LICENSE)
